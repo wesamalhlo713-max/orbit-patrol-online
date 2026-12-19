@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Patrol</title>
+ع<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Patrol</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -3272,12 +3272,13 @@ const NET = {
   const url=document.getElementById('netUrl').value.trim(),code=document.getElementById('netCode').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{4,6}$/.test(code)){this.status('Enter a 4–6 character room code.');return}
   try{await this.connect(url);this.send('join',{code,name:this.name});}catch(e){this.status(e.message+' · Use Local Co-op to play offline.');this.active=false;}
- },
+ }
  start(){
-  if(!this.host||!this.active)return;
-  const n=this.members.length;if(!n)return;
+  if(!this.host){this.status('Only host can start.');return;}
+  if(!this.ws||this.ws.readyState!==1){this.status('Socket not connected.');return;}
+  const n=Math.max(1,this.members.length||1);
   this.send('start',{count:n,setting:pendingSetting,focus:0});
- },
+},
  beginFromRoom(m){
   count=Math.max(1,Math.min(4,m.count||this.members.length||1));choose(count);pendingSetting=m.setting||0;setting=pendingSetting;
   if(mode==='ready'||mode==='paused'||mode==='lost'||mode==='won'){start(0,false)}
